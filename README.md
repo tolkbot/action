@@ -1,5 +1,7 @@
 # TolkBot Validate
 
+By [TolkBot](https://tolkbot.ai), AI translation for the i18n files in a GitHub repository.
+
 A GitHub Action that checks your i18n locale files and fails the build when a translation is broken: a dropped placeholder like `{{count}}`, a file that doesn't parse, or a locale with no base to compare against. Missing keys, empty values, incomplete plurals and untranslated text are reported as warnings, and fail the build with `strict: true`.
 
 It runs [`tolkbot validate`](https://docs.tolkbot.ai/docs/cli-validating) on the runner. It needs no account, no token and no network beyond downloading the CLI from npm, so it works in any repository, whether or not it uses TolkBot.

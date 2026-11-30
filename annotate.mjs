@@ -9,7 +9,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 /** @typedef {"error" | "warning" | "info"} IssueLevel */
 
@@ -282,8 +282,24 @@ function main(reportPath) {
     return 0;
 }
 
-const invoked = process.argv[1];
-if (invoked && import.meta.url === pathToFileURL(path.resolve(invoked)).href) {
+/**
+ * Whether Node is running this file, rather than a test importing it. Node
+ * resolves symlinks in the module's own URL but not in `process.argv`, so
+ * both sides are compared as real paths: under `/var/run` (a link to `/run`
+ * in act's runner image) or a symlinked runner directory, comparing the
+ * paths as given said no, and the script exited having done nothing.
+ */
+function isMain() {
+    const invoked = process.argv[1];
+    if (!invoked) return false;
+    try {
+        return fileURLToPath(import.meta.url) === fs.realpathSync(invoked);
+    } catch {
+        return false;
+    }
+}
+
+if (isMain()) {
     const reportPath = process.argv[2];
     if (!reportPath) {
         console.error("usage: node annotate.mjs <report.json>");
