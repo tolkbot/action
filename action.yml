@@ -1,0 +1,74 @@
+name: TolkBot Validate
+description: Check i18n locale files for broken placeholders, missing keys and incomplete plurals. No account or token needed.
+author: TolkBot
+branding:
+    icon: globe
+    color: blue
+
+inputs:
+    version:
+        description: The tolkbot CLI version to run. Pinned, so a CLI release never changes what your build checks without a commit.
+        required: false
+        default: "0.11.0"
+    working-directory:
+        description: The directory to validate from. The one holding tolkbot.json if the project has one; otherwise a directory your locale files are under.
+        required: false
+        default: "."
+    strict:
+        description: Fail on warnings too (missing keys, empty values, incomplete plurals, untranslated text), not only on errors.
+        required: false
+        default: "false"
+
+outputs:
+    valid:
+        description: '"true" when the files passed, "false" when they did not.'
+        value: ${{ steps.validate.outputs.valid }}
+    errors:
+        description: The number of errors found.
+        value: ${{ steps.validate.outputs.errors }}
+    warnings:
+        description: The number of warnings found.
+        value: ${{ steps.validate.outputs.warnings }}
+
+runs:
+    using: composite
+    steps:
+        # The CLI needs Node 22.22 or newer. A runner whose Node is older gets
+        # one; a newer one is left alone, so later steps keep the Node the job
+        # chose.
+        - name: Check Node.js
+          id: node
+          shell: bash
+          run: |
+              if node -e 'const [a, b] = process.versions.node.split(".").map(Number); process.exit(a > 22 || (a === 22 && b >= 22) ? 0 : 1)' 2>/dev/null; then
+                  echo "setup=false" >> "$GITHUB_OUTPUT"
+              else
+                  echo "setup=true" >> "$GITHUB_OUTPUT"
+              fi
+
+        - name: Set up Node.js
+          if: steps.node.outputs.setup == 'true'
+          uses: actions/setup-node@v4
+          with:
+              node-version: 24
+
+        - name: Validate translations
+          id: validate
+          shell: bash
+          working-directory: ${{ inputs.working-directory }}
+          env:
+              TOLKBOT_VERSION: ${{ inputs.version }}
+              TOLKBOT_STRICT: ${{ inputs.strict }}
+          run: |
+              args=(validate --json)
+              if [ "$TOLKBOT_STRICT" = "true" ]; then args+=(--strict); fi
+              report="$RUNNER_TEMP/tolkbot-validate-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json"
+
+              set +e
+              npx --yes --package "tolkbot@$TOLKBOT_VERSION" -- tolkbot "${args[@]}" > "$report"
+              code=$?
+              set -e
+
+              node "$GITHUB_ACTION_PATH/annotate.mjs" "$report" || true
+              rm -f "$report"
+              exit "$code"
