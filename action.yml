@@ -9,13 +9,13 @@ inputs:
     version:
         description: The tolkbot CLI version to run. Pinned, so a CLI release never changes what your build checks without a commit.
         required: false
-        default: "0.11.0"
+        default: "0.19.0"
     working-directory:
         description: The directory to validate from. The one holding tolkbot.json if the project has one; otherwise a directory your locale files are under.
         required: false
         default: "."
     strict:
-        description: Fail on warnings too (missing keys, empty values, incomplete plurals, untranslated text), not only on errors.
+        description: Fail on warnings too (missing keys, empty values, incomplete plurals, untranslated text, stray whitespace or punctuation), not only on errors.
         required: false
         default: "false"
 

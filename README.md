@@ -2,7 +2,7 @@
 
 By [TolkBot](https://tolkbot.ai), AI translation for the i18n files in a GitHub repository.
 
-A GitHub Action that checks your i18n locale files and fails the build when a translation is broken: a dropped placeholder like `{{count}}`, a file that doesn't parse, or a locale with no base to compare against. Missing keys, empty values, incomplete plurals and untranslated text are reported as warnings, and fail the build with `strict: true`.
+A GitHub Action that checks your i18n locale files and fails the build when a translation is broken: a dropped placeholder like `{{count}}`, a file that doesn't parse, or a locale with no base to compare against. Missing keys, empty values, incomplete plurals, untranslated text and whitespace or punctuation the base string lacks are reported as warnings, and fail the build with `strict: true`.
 
 It runs [`tolkbot validate`](https://docs.tolkbot.ai/docs/cli-validating) on the runner. It needs no account, no token and no network beyond downloading the CLI from npm, so it works in any repository, whether or not it uses TolkBot.
 
@@ -32,7 +32,7 @@ Error: "cart.items" in "nb": "{{count}}" is missing from the translation (relati
 | ------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `working-directory` | `.`      | Where to validate from: the directory holding `tolkbot.json` if the project has one, otherwise one your locale files are under. |
 | `strict`            | `false`  | Fail on warnings too, not only on errors.                                                                                       |
-| `version`           | `0.11.0` | The `tolkbot` CLI version to run. Pinned, so a new CLI release never changes what your build checks without a commit.           |
+| `version`           | `0.19.0` | The `tolkbot` CLI version to run. Pinned, so a new CLI release never changes what your build checks without a commit.           |
 
 ## Outputs
 
@@ -66,5 +66,5 @@ The CLI sends an anonymous event saying the command ran, with counts only: never
 The action is a wrapper around one command. A plain step does the same check without annotations:
 
 ```yaml
-- run: npx tolkbot@0.11.0 validate
+- run: npx tolkbot@0.19.0 validate
 ```
