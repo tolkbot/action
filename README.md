@@ -32,7 +32,7 @@ Error: "cart.items" in "nb": "{{count}}" is missing from the translation (relati
 | ------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `working-directory` | `.`      | Where to validate from: the directory holding `tolkbot.json` if the project has one, otherwise one your locale files are under. |
 | `strict`            | `false`  | Fail on warnings too, not only on errors.                                                                                       |
-| `version`           | `0.19.0` | The `tolkbot` CLI version to run. Pinned, so a new CLI release never changes what your build checks without a commit.           |
+| `version`           | `0.28.0` | The `tolkbot` CLI version to run. Pinned, so a new CLI release never changes what your build checks without a commit.           |
 
 ## Outputs
 
@@ -66,5 +66,5 @@ The CLI sends an anonymous event saying the command ran, with counts only: never
 The action is a wrapper around one command. A plain step does the same check without annotations:
 
 ```yaml
-- run: npx tolkbot@0.19.0 validate
+- run: npx tolkbot@0.28.0 validate
 ```
